@@ -1056,12 +1056,14 @@ def make_editor_table(history):
     # 같은 날짜끼리는 나중에 저장한 줄이 위로 오도록 원래 순서 번호를 붙여 둔다
     table["순서"] = range(len(table))
     table = table.sort_values(by=["date", "순서"], ascending=[False, False])
+    table = table.reset_index(drop=True)
 
+    # 기록이 0줄이어도 칸마다 종류(날짜·글자·숫자)를 확실히 정해 둔다
     editor_table = pd.DataFrame({
-        "날짜": pd.to_datetime(table["date"], errors="coerce").dt.date.tolist(),
-        "가게": table["store"].tolist(),
-        "메뉴": table["menu"].tolist(),
-        "가격": table["price"].tolist(),
+        "날짜": pd.to_datetime(table["date"], errors="coerce"),
+        "가게": table["store"].astype(str),
+        "메뉴": table["menu"].astype(str),
+        "가격": pd.to_numeric(table["price"], errors="coerce").astype("Int64"),
     })
     return editor_table
 
